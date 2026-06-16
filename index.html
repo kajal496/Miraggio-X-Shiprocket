@@ -1,0 +1,871 @@
+bash
+
+python3 << 'EOF'
+import base64, os
+
+def rb(k):
+    # try multiple possible filenames
+    for name in [f'/tmp/mir_{k}.b64', f'/tmp/mir_w_{k}.b64']:
+        if os.path.exists(name):
+            with open(name) as f: return f.read().strip()
+    raise FileNotFoundError(k)
+
+hero       = rb('hero')
+w_edd      = rb('w_edd')
+w_co       = rb('w_co')        # old Jompers checkout → now used for Hyperlocal/Courier section
+w_risk     = rb('w_risk')
+w_pad      = rb('w_pad')
+flexirun   = rb('flexirun')    # FlexiRun → used for One-Click Checkout section
+l_dm       = rb('l_dm')
+l_fj       = rb('l_fj')
+l_kazo     = rb('l_kazo')
+brands_new = rb('brands_new')  # new SR brands image
+
+html = '''<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Shiprocket × Miraggio — Growth Proposal</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,400&family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:'Inter',sans-serif;background:#EDEAE5;color:#111;-webkit-font-smoothing:antialiased;}
+img{max-width:100%;display:block;}a{text-decoration:none;color:inherit;}
+:root{
+  --cream:#FAFAF5;--tc:#C4622D;--tc-l:#F5EBE4;--tc-d:#8B3A14;
+  --dark:#111111;--mid:#1C1C1C;--sage:#4A5C4D;--gray:#6B6B6B;
+  --border:#E0D9D0;--green:#15803D;--gl:#DCFCE7;--purple:#5B3FAB;--purple-l:#EDE8FF;
+}
+.wrap{max-width:720px;margin:28px auto;background:var(--cream);border-radius:16px;overflow:hidden;box-shadow:0 8px 52px rgba(0,0,0,.14);}
+.tab-nav{position:sticky;top:0;z-index:100;background:var(--dark);display:grid;grid-template-columns:repeat(4,1fr);}
+.tab-btn{padding:13px 4px;font-size:9.5px;font-weight:600;letter-spacing:.7px;text-transform:uppercase;color:rgba(255,255,255,.38);border:none;background:none;cursor:pointer;border-bottom:2px solid transparent;transition:color .2s,border-color .2s;font-family:'Inter',sans-serif;line-height:1.3;}
+.tab-btn.active{color:var(--tc);border-bottom-color:var(--tc);}
+.tab-btn:hover:not(.active){color:rgba(255,255,255,.65);}
+.panel{display:none;}.panel.active{display:block;}
+.sec{padding:34px 44px;}.sec.warm{background:#F5EFE8;}.sec.dark{background:var(--dark);}.sec.mid{background:var(--mid);}
+.stag{font-size:10px;font-weight:600;letter-spacing:2.2px;text-transform:uppercase;color:var(--tc);margin-bottom:8px;}
+.stag.w{color:rgba(255,255,255,.45);}
+.stitle{font-size:20px;font-weight:700;color:var(--dark);letter-spacing:-.4px;margin-bottom:5px;line-height:1.2;}
+.stitle.w{color:#fff;}
+.ssub{font-size:13px;color:var(--gray);line-height:1.7;margin-bottom:16px;}
+.ssub.w{color:rgba(255,255,255,.46);}
+.dv{height:1px;background:var(--border);}
+
+/* HERO */
+.hero{position:relative;background:var(--dark);overflow:hidden;}
+.hero-img{width:100%;height:230px;object-fit:cover;object-position:center 25%;opacity:.3;display:block;}
+.hero-over{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:30px 44px 32px;}
+.pill{display:inline-flex;align-items:center;gap:7px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);padding:5px 13px;border-radius:100px;margin-bottom:12px;width:fit-content;}
+.pill svg{width:13px;height:13px;fill:#fff;}
+.pill-t{font-size:11px;font-weight:600;color:#fff;}.pill-t span{color:var(--tc);}
+.eyebrow{font-size:10px;font-weight:600;letter-spacing:2px;text-transform:uppercase;color:var(--tc);margin-bottom:9px;}
+.hero-h{font-family:'Playfair Display',serif;font-size:30px;font-weight:900;color:#fff;line-height:1.07;letter-spacing:-.6px;margin-bottom:10px;}
+.hero-h em{font-style:normal;color:var(--tc);}
+
+/* MOAT */
+.moat{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:rgba(255,255,255,.06);}
+.mi{padding:14px 8px;text-align:center;background:rgba(255,255,255,.02);}
+.mn{font-family:'Playfair Display',serif;font-size:19px;font-weight:700;color:var(--tc);line-height:1;letter-spacing:-.3px;}
+.ml{font-size:9px;color:rgba(255,255,255,.33);margin-top:3px;line-height:1.3;}
+
+/* IMPACT STRIP */
+.imp-strip{background:var(--tc);padding:18px 44px;display:grid;grid-template-columns:repeat(4,1fr);}
+.is-i{text-align:center;padding:0 6px;}
+.is-n{font-family:'Playfair Display',serif;font-size:21px;font-weight:700;color:#fff;line-height:1;}
+.is-l{font-size:9.5px;color:rgba(255,255,255,.72);margin-top:3px;line-height:1.3;}
+
+/* FLYWHEEL */
+.fw-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px;}
+.fw-step{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:8px;padding:12px;display:flex;gap:11px;}
+.fw-num{width:24px;height:24px;min-width:24px;border-radius:50%;background:var(--tc);color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;}
+.fw-t{font-size:12px;font-weight:600;color:#fff;margin-bottom:2px;}
+.fw-s{font-size:11px;color:rgba(255,255,255,.38);}
+
+/* PAIN CARDS */
+.pain-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+.pain{background:#fff;border:1.5px solid #F5C8B0;border-radius:10px;padding:14px;}
+.pain-n{font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--tc);margin-bottom:5px;}
+.pain-t{font-size:13px;font-weight:600;color:#111;margin-bottom:4px;}
+.pain-d{font-size:11.5px;color:#555;line-height:1.55;}
+.pain-fix{font-size:11px;font-weight:600;color:var(--purple);margin-top:7px;}
+
+/* NDR TAG LIST */
+.ndr-list{margin-top:10px;display:flex;flex-direction:column;gap:5px;}
+.ndr-item{font-size:11px;color:#333;background:#F8F4F1;border-left:3px solid var(--tc);padding:6px 10px;border-radius:0 5px 5px 0;}
+.risk-row{display:flex;gap:8px;margin-top:10px;}
+.risk-badge{flex:1;text-align:center;padding:8px;border-radius:7px;font-size:11px;font-weight:700;}
+.risk-badge.high{background:#FFF3CD;border:1.5px solid #FFC107;color:#856404;}
+.risk-badge.very-high{background:#FDECEA;border:1.5px solid #DC3545;color:#721C24;}
+
+/* PRODUCT CARDS */
+.pg{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+.pc{background:#fff;border:1.5px solid var(--border);border-radius:10px;overflow:hidden;}
+.pc-bar{height:3px;}
+.pc-body{padding:14px;}
+.pc-icon{font-size:20px;margin-bottom:7px;}
+.pc-name{font-size:13px;font-weight:700;color:#111;margin-bottom:3px;}
+.pc-tag{font-size:10.5px;color:var(--tc);font-weight:500;margin-bottom:6px;}
+.pc-desc{font-size:11.5px;color:#444;line-height:1.55;margin-bottom:8px;}
+.pc-imps{display:flex;flex-wrap:wrap;gap:4px;}
+.imp-tag{background:var(--dark);color:var(--tc);font-size:9.5px;font-weight:600;padding:3px 8px;border-radius:100px;}
+.pc.full{grid-column:1/-1;display:flex;}
+.pc.full .pc-bar{width:3px;height:auto;flex-shrink:0;}
+.pc.full .pc-body{flex:1;}
+
+/* WIDGET FRAMES */
+.wf{border-radius:10px;overflow:hidden;margin:10px 0;border:1.5px solid var(--border);}
+.wf-bar{background:var(--dark);padding:8px 14px;font-size:10px;font-weight:600;color:rgba(255,255,255,.5);display:flex;align-items:center;gap:7px;}
+.wf-bar::before{content:'';width:7px;height:7px;min-width:7px;border-radius:50%;background:var(--tc);}
+.wf img{width:100%;display:block;}
+.wf.compact img{max-height:280px;object-fit:contain;background:#f9f9f9;}
+
+/* VS TABLE */
+.vs-table{width:100%;border-collapse:collapse;margin:12px 0;font-size:11.5px;}
+.vs-table th{padding:9px 12px;text-align:left;font-size:10px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;}
+.vs-table th:first-child{background:var(--dark);color:rgba(255,255,255,.45);width:30%;}
+.vs-table th.us-h{background:var(--tc);color:#fff;}
+.vs-table th.them-h{background:#555;color:#fff;}
+.vs-table td{padding:9px 12px;border-bottom:1px solid var(--border);vertical-align:top;line-height:1.45;}
+.vs-table td:first-child{font-weight:600;color:#333;background:#FAFAF5;}
+.vs-table td.us{background:var(--tc-l);color:#3B1A0D;}
+.vs-table td.them{background:#F5F5F5;color:#555;}
+.tick{color:var(--green);font-weight:700;}
+.cross{color:#9CA3AF;font-weight:700;}
+
+/* ENGAGE VS BOXES */
+.vs-g{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0;}
+.vsb{border-radius:10px;padding:15px;}
+.vsb.us{background:var(--tc-l);border:1.5px solid #E8C4B0;}
+.vsb.them{background:#F5F5F5;border:1.5px solid #DDD;}
+.vsb-h{font-size:11px;font-weight:700;color:#111;margin-bottom:8px;}
+.vsl{display:flex;flex-direction:column;gap:6px;}
+.vsi{font-size:11px;color:#333;display:flex;gap:6px;line-height:1.45;}
+.us .vsi::before{content:"✓";font-weight:700;color:var(--green);flex-shrink:0;}
+.them .vsi::before{content:"✗";font-weight:700;color:#9CA3AF;flex-shrink:0;}
+
+/* ENGAGE BLOCK */
+.eb{background:var(--mid);border-radius:11px;padding:18px 20px;margin:12px 0;}
+.eb-title{font-size:12.5px;font-weight:700;color:var(--tc);margin-bottom:10px;}
+.eb-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.eb-i{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);border-radius:7px;padding:10px 11px;}
+.eb-t{font-size:11.5px;font-weight:600;color:#fff;margin-bottom:3px;}
+.eb-d{font-size:10.5px;color:rgba(255,255,255,.44);line-height:1.45;}
+
+/* IMPACT CARDS */
+.ic-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;}
+.ic{background:#fff;border:1.5px solid var(--border);border-radius:9px;padding:14px;text-align:center;position:relative;overflow:hidden;}
+.ic::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--tc);}
+.ic-n{font-family:'Playfair Display',serif;font-size:22px;font-weight:700;color:var(--tc);letter-spacing:-.4px;line-height:1;}
+.ic-l{font-size:11px;font-weight:600;color:#111;margin-top:4px;}
+.ic-s{font-size:10px;color:#888;margin-top:2px;line-height:1.3;}
+
+/* PROJECTION */
+.proj{background:var(--dark);border-radius:11px;padding:20px 22px;margin:14px 0;}
+.proj-hdr{font-size:10px;font-weight:600;color:rgba(255,255,255,.3);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:12px;}
+.proj-row{display:flex;align-items:flex-start;gap:8px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.05);}
+.proj-row:last-child{border-bottom:none;}
+.proj-m{font-size:11.5px;color:rgba(255,255,255,.5);min-width:140px;line-height:1.4;}
+.proj-b{font-size:12px;color:rgba(255,255,255,.28);min-width:70px;}
+.proj-ar{color:var(--tc);font-size:12px;margin:0 4px;flex-shrink:0;}
+.proj-a{font-size:14px;font-weight:700;color:var(--tc);}
+.proj-d{font-size:10.5px;color:rgba(255,255,255,.24);margin-left:auto;text-align:right;max-width:160px;line-height:1.3;}
+
+/* GMV CALC */
+.gmv{background:var(--tc-l);border:1.5px solid #E8C4B0;border-radius:10px;padding:18px;margin-top:14px;}
+.gmv-t{font-size:13px;font-weight:700;color:var(--tc-d);margin-bottom:10px;}
+.gmv-row{display:flex;justify-content:space-between;align-items:flex-start;padding:7px 0;border-bottom:1px solid rgba(196,98,45,.12);gap:12px;}
+.gmv-row:last-child{border-bottom:none;padding-top:10px;}
+.gmv-l{font-size:12px;color:#555;flex:1;line-height:1.4;}
+.gmv-v{font-size:12px;font-weight:700;color:var(--tc-d);text-align:right;white-space:nowrap;}
+.gmv-total{font-size:17px;font-weight:800;color:var(--dark);}
+
+/* CASE STUDIES */
+.cc-card{background:#fff;border:1.5px solid var(--border);border-radius:10px;overflow:hidden;margin-bottom:10px;}
+.cc-hdr{background:var(--dark);padding:12px 17px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;}
+.cc-brand{font-size:14px;font-weight:700;color:#fff;}
+.cc-sub{font-size:10px;color:rgba(255,255,255,.3);margin-top:1px;}
+.cc-cat{font-size:10px;padding:3px 9px;background:rgba(196,98,45,.14);color:var(--tc);border-radius:100px;font-weight:600;white-space:nowrap;flex-shrink:0;}
+.cc-body{padding:13px 17px;}
+.pu{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px;}
+.pu-tag{font-size:10px;font-weight:600;padding:3px 9px;background:var(--tc);color:#fff;border-radius:100px;}
+.co-row{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:10px;}
+.co{background:var(--tc-l);border-radius:7px;padding:8px 10px;}
+.co-l{font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--tc);margin-bottom:2px;opacity:.7;}
+.co-t{font-size:11px;color:#333;line-height:1.4;}
+.cm-row{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;}
+.cm{background:var(--dark);border-radius:6px;padding:9px 5px;text-align:center;}
+.cm-n{font-size:14px;font-weight:700;color:var(--tc);}
+.cm-l{font-size:8.5px;color:rgba(255,255,255,.3);margin-top:1px;line-height:1.2;}
+
+/* COMMERCIALS */
+.comm-g{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.ccc{background:#fff;border:1.5px solid var(--border);border-radius:9px;padding:13px;text-align:center;}
+.ccc-n{font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:var(--dark);}
+.ccc-l{font-size:11px;font-weight:600;color:#111;margin-top:3px;}
+.ccc-s{font-size:10px;color:#888;margin-top:2px;}
+.ccc.hl{background:var(--gl);border-color:#BBF7D0;}
+.ccc.hl .ccc-n{color:var(--green);}
+
+/* SIG */
+.sig-bg{background:var(--dark);padding:32px 44px;border-top:3px solid var(--tc);}
+.sig{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);border-radius:11px;padding:20px;max-width:380px;}
+.sig-name{font-size:15px;font-weight:700;color:#fff;margin-bottom:2px;}
+.sig-role{font-size:11px;color:rgba(255,255,255,.36);margin-bottom:11px;}
+.sig-line{font-size:12px;color:rgba(255,255,255,.66);display:flex;align-items:center;gap:7px;margin-bottom:5px;}
+.sig-line a{color:var(--tc);}
+
+/* UTILITY */
+.ok{background:#F0FDF4;border:1px solid #BBF7D0;border-radius:8px;padding:11px 14px;margin:10px 0;font-size:12px;color:#166534;line-height:1.55;}
+.note{background:var(--purple-l);border:1px solid #C4B5FD;border-radius:8px;padding:11px 14px;margin:10px 0;font-size:12px;color:#3730A3;line-height:1.55;}
+
+/* DEMO BTN */
+.demo-btn{display:inline-flex;align-items:center;gap:9px;background:var(--tc);color:#fff;font-size:13px;font-weight:700;padding:12px 24px;border-radius:8px;cursor:pointer;border:none;margin-top:14px;text-decoration:none;}
+.demo-btn:hover{background:var(--tc-d);}
+.live-dot{width:8px;height:8px;border-radius:50%;background:#fff;animation:pulse 1.4s infinite;}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.3;}}
+
+@media(max-width:580px){
+  .wrap{margin:0;border-radius:0;}
+  .sec,.sig-bg{padding-left:22px;padding-right:22px;}
+  .moat,.imp-strip,.pain-grid,.pg,.fw-grid,.ic-grid,.comm-g,.vs-g,.eb-grid{grid-template-columns:1fr 1fr;}
+  .pc.full{flex-direction:column;}.pc.full .pc-bar{width:100%;height:3px;}
+  .co-row,.cm-row{grid-template-columns:1fr 1fr;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<!-- TAB NAV -->
+<div class="tab-nav">
+  <button class="tab-btn active" onclick="showTab('universe',this)">01 · Shiprocket Universe</button>
+  <button class="tab-btn" onclick="showTab('products',this)">02 · Pain Points &amp; Products</button>
+  <button class="tab-btn" onclick="showTab('impact',this)">03 · Competitor Edge &amp; Impact</button>
+  <button class="tab-btn" onclick="showTab('commercial',this)">04 · Commercials &amp; Contact</button>
+</div>
+
+<!-- ================================================================ TAB 1 ================================================================ -->
+<div id="tab-universe" class="panel active">
+
+<div class="hero">
+  <img src="data:image/png;base64,''' + hero + '''" class="hero-img" alt="Miraggio"/>
+  <div class="hero-over">
+    <div class="pill">
+      <svg viewBox="0 0 24 24"><path d="M12 2L4 7v10l8 5 8-5V7L12 2zm0 2.4L18.4 8 12 11.6 5.6 8 12 4.4zM5 9.5l6.5 3.9v7.2L5 16.6V9.5zm8.5 11.1v-7.2L20 9.5v7.1l-6.5 3.9z"/></svg>
+      <span class="pill-t">Shiprocket <span>Checkout</span></span>
+    </div>
+    <div class="eyebrow">Crafted exclusively for Miraggio · June 2026</div>
+    <h1 class="hero-h">India's smartest checkout<br>for <em>Miraggio's</em> modern women.</h1>
+  </div>
+</div>
+
+<!-- MOAT — 3 stats, 150M removed -->
+<div class="moat" style="background:var(--dark);">
+  <div class="mi"><div class="mn">400M+</div><div class="ml">Verified buyer addresses</div></div>
+  <div class="mi"><div class="mn">4 Lakh+</div><div class="ml">Brand network</div></div>
+  <div class="mi"><div class="mn">7 Lakh+</div><div class="ml">Shipments every single day</div></div>
+</div>
+
+<div class="imp-strip">
+  <div class="is-i"><div class="is-n">₹54L+</div><div class="is-l">Working capital freed/month via 30% RTO reduction</div></div>
+  <div class="is-i"><div class="is-n">9%</div><div class="is-l">Average checkout conversion lift via SSO prefill</div></div>
+  <div class="is-i"><div class="is-n">50%+</div><div class="is-l">Anonymous visitors identified and activated</div></div>
+  <div class="is-i"><div class="is-n">5x</div><div class="is-l">Recovery on abandoned carts via AI Calling</div></div>
+</div>
+
+<div class="sec dark">
+  <div class="stag w">The Shiprocket Growth Flywheel</div>
+  <h2 class="stitle w">One ecosystem. Every growth lever. Compounding.</h2>
+  <p class="ssub w" style="margin-bottom:12px;">Most brands scale traffic. Very few scale profitability. Revenue leaks at every stage — Shiprocket's ecosystem plugs every leak.</p>
+  <div class="fw-grid">
+    <div class="fw-step"><div class="fw-num">1</div><div><div class="fw-t">Acquire Better Customers</div><div class="fw-s">Ads and AI Audiences using delivered-order signals from 4 lakh+ brands</div></div></div>
+    <div class="fw-step"><div class="fw-num">2</div><div><div class="fw-t">Convert at Checkout</div><div class="fw-s">One-click checkout, 95% address prefill accuracy, EDD, PAD, Smart Cart</div></div></div>
+    <div class="fw-step"><div class="fw-num">3</div><div><div class="fw-t">Deliver Reliably</div><div class="fw-s">15+ courier partners, AI courier selection, Hyperlocal delivery from nearest warehouse</div></div></div>
+    <div class="fw-step"><div class="fw-num">4</div><div><div class="fw-t">Capture Order Signals</div><div class="fw-s">Every delivered order feeds smarter ads, risk tags, and CRM data</div></div></div>
+    <div class="fw-step"><div class="fw-num">5</div><div><div class="fw-t">Identify Anonymous Visitors</div><div class="fw-s">50% or more anonymous visitors identified via 80M+ cookie network — vs 30% industry average</div></div></div>
+    <div class="fw-step"><div class="fw-num">6</div><div><div class="fw-t">Retain and Repeat</div><div class="fw-s">WhatsApp journeys, AI Shopping Agent, cart recovery via Engage 360</div></div></div>
+    <div class="fw-step"><div class="fw-num">7</div><div><div class="fw-t">Recover Lost Orders</div><div class="fw-s">AI Calling delivers 5x conversion on abandoned carts — 8.5x ROAS at Suroskie</div></div></div>
+    <div class="fw-step"><div class="fw-num">8</div><div><div class="fw-t">Protect Profitability</div><div class="fw-s">NDR risk tags, PAD, COD verification flows, simplified billing through Shiprocket wallet</div></div></div>
+  </div>
+</div>
+
+<div class="sec warm">
+  <div class="stag">Brands Powered by Shiprocket</div>
+  <h2 class="stitle">4 lakh+ brands trust Shiprocket. Miraggio in great company.</h2>
+  <p class="ssub" style="margin-bottom:12px;">From emerging D2C to national leaders — across 25 plus categories. The cross-brand buyer data powers every Miraggio insight.</p>
+  <div style="border-radius:10px;overflow:hidden;border:1.5px solid var(--border);">
+    <img src="data:image/png;base64,''' + brands_new + '''" alt="Brands on Shiprocket" style="width:100%;display:block;"/>
+  </div>
+</div>
+
+</div>
+
+<!-- ================================================================ TAB 2 ================================================================ -->
+<div id="tab-products" class="panel">
+
+<div class="sec warm">
+  <div class="stag">Where Miraggio Is Losing Revenue Today</div>
+  <h2 class="stitle">6.33 lakh monthly visitors. 30,000 orders. That gap is the opportunity.</h2>
+  <p class="ssub">Below are the four operational gaps Miraggio faces today, and the Shiprocket product that solves each one.</p>
+  <div class="pain-grid">
+
+    <div class="pain">
+      <div class="pain-n">Pain Point 01</div>
+      <div class="pain-t">No Exact Delivery Date shown at purchase</div>
+      <div class="pain-d">Miraggio's buyer is a woman purchasing a premium bag for herself, as a gift, or for an occasion. She needs to know exactly when it will arrive before she pays — not a range, not "3 to 5 days." Without this certainty, she either places a COD order (raising Miraggio's RTO risk) or abandons altogether. GoKwik does not offer this capability.</div>
+      <div class="pain-fix">Solution: EDD Widget — shows a precise delivery date at the product page and at checkout</div>
+    </div>
+
+    <div class="pain">
+      <div class="pain-n">Pain Point 02</div>
+      <div class="pain-t">No COD risk intelligence at the buyer and pincode level</div>
+      <div class="pain-d">Miraggio ships every COD order with the same treatment — including buyers with a history of refusing orders, fake addresses, or high-RTO pincodes. This creates avoidable return losses. Shiprocket tags every buyer individually based on real delivery data from across 4 lakh+ brands.</div>
+      <div class="pain-fix">Solution: NDR Risk Tags and Risk Profiles at checkout</div>
+      <div class="ndr-list">
+        <div class="ndr-item">Delivery issue on buyer address</div>
+        <div class="ndr-item">High refusal percentage of buyers</div>
+        <div class="ndr-item">Increase in Return to Origin on buyer's pincode (30 days)</div>
+        <div class="ndr-item">Increase in Return to Origin on buyer's pincode (7 days)</div>
+        <div class="ndr-item">First time buyer on your website</div>
+        <div class="ndr-item">Buyer unavailability issue</div>
+        <div class="ndr-item">Buyer history indicates Return to Origin risk</div>
+        <div class="ndr-item">Buyer has more prepaid affinity</div>
+      </div>
+      <div class="risk-row">
+        <div class="risk-badge high">⚠ High Risk — COD confirmation required before dispatch</div>
+        <div class="risk-badge very-high">🚫 Very High Risk — COD blocked, PAD or prepaid only</div>
+      </div>
+    </div>
+
+    <div class="pain">
+      <div class="pain-n">Pain Point 03</div>
+      <div class="pain-t">Courier partner marks order "Undeliverable" with no fallback</div>
+      <div class="pain-d">When Miraggio's chosen courier cannot service a pincode, the order gets stuck — requiring manual re-allocation. This delays delivery, frustrates buyers, and creates operational overhead. Shiprocket has 15 plus courier partners and selects the best one per order automatically, based on pincode serviceability, delivery speed, cost, and past success rate. Additionally, with Miraggio operating multiple warehouses, Shiprocket's Hyperlocal Delivery assigns the nearest warehouse to each order — reducing delivery time and cost significantly.</div>
+      <div class="pain-fix">Solution: AI Courier Selection and Hyperlocal Delivery from nearest warehouse</div>
+    </div>
+
+    <div class="pain">
+      <div class="pain-n">Pain Point 04</div>
+      <div class="pain-t">6.33 lakh visitors leave without being identified or re-engaged</div>
+      <div class="pain-d">Miraggio's current tools — LimeChat and Nitro Commerce — identify roughly 30% of anonymous visitors. The remaining 70% leave with no trace. Shiprocket's Engage 360 identifies more than 50% of anonymous visitors, activates them via WhatsApp and email journeys, and does this entirely within the website — without redirecting buyers to WhatsApp and breaking the purchase flow.</div>
+      <div class="pain-fix">Solution: Engage 360 with 50% or more anonymous visitor identification</div>
+    </div>
+
+  </div>
+</div>
+
+<div class="dv"></div>
+
+<div class="sec">
+  <div class="stag">Products Pitched for Miraggio</div>
+  <h2 class="stitle">Each product solves a specific problem. Here is exactly how.</h2>
+
+  <!-- EDD -->
+  <div style="margin-bottom:18px;">
+    <div class="pc full" style="display:flex;margin-bottom:10px;">
+      <div class="pc-bar" style="background:var(--tc);width:3px;flex-shrink:0;"></div>
+      <div class="pc-body" style="flex:1;">
+        <div class="pc-icon">📅</div>
+        <div class="pc-name">Exact Delivery Date (EDD) Widget</div>
+        <div class="pc-tag">Pioneer — GoKwik has not launched this · Visible at Product Page and at Checkout</div>
+        <div class="pc-desc">The EDD widget calculates and displays a precise delivery commitment for every pincode — drawing from Shiprocket's database of 400 million plus verified addresses and real courier performance data. For Miraggio's buyer, delivery is shown in three clear formats:<br><br>
+          <strong>By date</strong> — for example, by 5th August 2026<br>
+          <strong>By day</strong> — for example, by Thursday<br>
+          <strong>By days remaining</strong> — for example, in 3 to 5 days<br><br>
+          Seeing this before payment removes a key source of hesitation, especially for a first-time buyer placing a ₹3,500 order. This directly converts hesitant buyers to prepaid, reducing Miraggio's COD dependency.
+        </div>
+        <div class="pc-imps">
+          <span class="imp-tag">Prepaid conversion up by 18 percent or more</span>
+          <span class="imp-tag">Where Is My Order queries down by 30 percent</span>
+          <span class="imp-tag">Pioneer vs GoKwik</span>
+        </div>
+      </div>
+    </div>
+    <div class="wf compact">
+      <div class="wf-bar">EDD Widget — Delivery Options Shown at Checkout with Standard, Express, and Rush Tiers</div>
+      <img src="data:image/png;base64,''' + w_edd + '''" alt="EDD Widget"/>
+    </div>
+  </div>
+
+  <!-- ONE-CLICK CHECKOUT -->
+  <div style="margin-bottom:18px;">
+    <div class="pg" style="margin-bottom:10px;">
+      <div class="pc">
+        <div class="pc-bar" style="background:var(--purple);"></div>
+        <div class="pc-body">
+          <div class="pc-icon">🔐</div>
+          <div class="pc-name">One-Click Checkout with Address Prefill</div>
+          <div class="pc-tag">95% address accuracy · 55% or more buyers auto-filled · Approximately 9% conversion lift</div>
+          <div class="pc-desc">When a buyer who has previously purchased from any brand in Shiprocket's network of 4 lakh plus brands visits Miraggio, their delivery address is pre-filled automatically after a single OTP. No re-typing, no drop-off at address entry. The entire checkout flow is compressed into one step.
+            <br><br>
+            <strong>On billing:</strong> With Shiprocket Checkout, the merchant is not billed separately by the payment gateway and by Shiprocket. Both PG charges and checkout charges are deducted directly from the Shiprocket wallet in a single consolidated deduction — significantly reducing reconciliation and accounting overhead.
+          </div>
+          <div class="pc-imps">
+            <span class="imp-tag">Conversion up approximately 9 percent</span>
+            <span class="imp-tag">95 percent address accuracy</span>
+            <span class="imp-tag">Single consolidated billing</span>
+          </div>
+        </div>
+      </div>
+      <div class="pc">
+        <div class="pc-bar" style="background:var(--purple);"></div>
+        <div class="pc-body">
+          <div class="pc-icon">💳</div>
+          <div class="pc-name">Multiple Payment Gateways with Load Balancer</div>
+          <div class="pc-tag">PG-agnostic · Snapmint native integration · Intelligent load distribution</div>
+          <div class="pc-desc">Miraggio currently uses Snapmint for BNPL — Shiprocket integrates with Snapmint natively, so this continues without disruption. Beyond that, Miraggio can plug in any payment gateway. Shiprocket's load balancer distributes transactions intelligently across active gateways — ensuring no single gateway bottleneck during high-traffic moments like festive sales or product launches.
+            <br><br>
+            All PG and checkout charges are consolidated into a single wallet deduction — less reconciliation, less manual work.
+          </div>
+          <div class="pc-imps">
+            <span class="imp-tag">Snapmint continues as-is</span>
+            <span class="imp-tag">Load balancer across gateways</span>
+            <span class="imp-tag">Single billing deduction</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="wf compact">
+      <div class="wf-bar">One-Click Checkout — Address Prefilled, EDD Visible, Prepaid Discount Applied, Order Summary Shown</div>
+      <img src="data:image/png;base64,''' + flexirun + '''" alt="One-Click Checkout"/>
+    </div>
+  </div>
+
+  <!-- AI COURIER + HYPERLOCAL -->
+  <div style="margin-bottom:18px;">
+    <div class="pg" style="margin-bottom:10px;">
+      <div class="pc">
+        <div class="pc-bar" style="background:var(--sage);"></div>
+        <div class="pc-body">
+          <div class="pc-icon">⚙️</div>
+          <div class="pc-name">AI Courier Selection</div>
+          <div class="pc-tag">15 plus courier partners · Per-order intelligence on pincode, speed, cost, and safety</div>
+          <div class="pc-desc">For every order, Shiprocket's AI evaluates all available courier partners and selects the one with the highest delivery success probability for that specific pincode — factoring in delivery speed, cost efficiency, and historical safety record. If the selected partner cannot service the pincode, the system automatically reassigns. Miraggio's buyers will never see an "undeliverable" update again.</div>
+          <div class="pc-imps">
+            <span class="imp-tag">Zero undeliverable incidents</span>
+            <span class="imp-tag">Delivery success rate improved</span>
+          </div>
+        </div>
+      </div>
+      <div class="pc">
+        <div class="pc-bar" style="background:var(--sage);"></div>
+        <div class="pc-body">
+          <div class="pc-icon">🏪</div>
+          <div class="pc-name">Hyperlocal Delivery</div>
+          <div class="pc-tag">Miraggio operates multiple warehouses · Order assigned to nearest fulfillment point</div>
+          <div class="pc-desc">Because Miraggio has multiple warehouse locations, Shiprocket's Hyperlocal Delivery assigns each order to the closest warehouse relative to the buyer's delivery address. This shortens the delivery distance, reduces transit time, and cuts shipping cost. For Miraggio's buyer who needs her bag by a specific day, faster fulfillment directly improves satisfaction and reduces cancellations.</div>
+          <div class="pc-imps">
+            <span class="imp-tag">Shorter delivery time</span>
+            <span class="imp-tag">Lower shipping cost per order</span>
+            <span class="imp-tag">Fewer cancellations from delays</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="wf compact">
+      <div class="wf-bar">Checkout — Delivery Options with Standard and Quick Tiers, EDD Live, Prepaid Discount Visible</div>
+      <img src="data:image/png;base64,''' + w_co + '''" alt="Checkout with Delivery Options"/>
+    </div>
+  </div>
+
+  <!-- PAD -->
+  <div style="margin-bottom:18px;">
+    <div class="pg" style="margin-bottom:10px;">
+      <div class="pc full" style="display:flex;">
+        <div class="pc-bar" style="background:var(--tc);width:3px;flex-shrink:0;"></div>
+        <div class="pc-body" style="flex:1;">
+          <div class="pc-icon">🤝</div>
+          <div class="pc-name">Pay After Delivery</div>
+          <div class="pc-tag">Pioneer · Safe like COD · Quick like UPI · GoKwik has approximately 6 clients for this</div>
+          <div class="pc-desc">A first-time Miraggio buyer considering a ₹3,500 handbag often defaults to COD out of caution — but COD orders carry Return to Origin risk for Miraggio. Pay After Delivery (powered by PRUF) solves this: the buyer authorises a UPI mandate at checkout, but the payment is only collected after the product is delivered. It gives the buyer COD-level confidence while eliminating the reverse logistics risk for Miraggio. Cancellations and impulsive COD orders drop significantly.</div>
+          <div class="pc-imps">
+            <span class="imp-tag">COD cancellations down 30 to 40 percent</span>
+            <span class="imp-tag">High-value order conversion improved</span>
+            <span class="imp-tag">Pioneer vs GoKwik</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="wf compact">
+      <div class="wf-bar">Pay After Delivery — PRUF Mandate Flow, "Safe like COD, Quick like UPI"</div>
+      <img src="data:image/png;base64,''' + w_pad + '''" alt="PAD Widget"/>
+    </div>
+  </div>
+
+  <!-- NDR RISK -->
+  <div style="margin-bottom:18px;">
+    <div class="pg" style="margin-bottom:10px;">
+      <div class="pc full" style="display:flex;">
+        <div class="pc-bar" style="background:#DC2626;width:3px;flex-shrink:0;"></div>
+        <div class="pc-body" style="flex:1;">
+          <div class="pc-icon">🧠</div>
+          <div class="pc-name">NDR Risk Tags and Risk Profiles</div>
+          <div class="pc-tag">Buyer-level and pincode-level intelligence · Real delivery data from 4 lakh plus brands</div>
+          <div class="pc-desc">Shiprocket tags every buyer individually based on real Non-Delivery Report data accumulated across 4 lakh plus brands. These tags reflect actual delivery attempt outcomes — not just predicted scores. At checkout, Miraggio can configure rules per risk level. High Risk buyers are flagged for confirmation before dispatch. Very High Risk buyers are blocked from COD entirely and shown Pay After Delivery or prepaid only. This works at both the buyer level and the pincode level, giving Miraggio surgical control over which orders ship COD and which do not.</div>
+          <div class="pc-imps">
+            <span class="imp-tag">Return to Origin down by approximately 30 percent</span>
+            <span class="imp-tag">No blanket COD restriction</span>
+            <span class="imp-tag">NDR-native real data</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="wf compact">
+      <div class="wf-bar">NDR Risk Profile — Disable COD Rules by Buyer Risk Tag, Pincode, Cart Value, and Product</div>
+      <img src="data:image/png;base64,''' + w_risk + '''" alt="Risk Profile Dashboard"/>
+    </div>
+  </div>
+
+  <!-- SMART CART -->
+  <div style="margin-bottom:18px;">
+    <div class="pc full" style="display:flex;">
+      <div class="pc-bar" style="background:var(--purple);width:3px;flex-shrink:0;"></div>
+      <div class="pc-body" style="flex:1;">
+        <div class="pc-icon">🛒</div>
+        <div class="pc-name">Smart Cart and AI-Powered Upsell</div>
+        <div class="pc-tag">Available on both Shiprocket and GoKwik · Miraggio-specific complementary product logic</div>
+        <div class="pc-desc">Smart Cart shows buyers relevant add-ons within the cart before payment. For Miraggio, this could be a matching bag charm when a tote is in the cart, a travel pouch with a laptop bag, or a wallet with a crossbody. The AI surfaces recommendations based on what is actually in the buyer's cart — not generic suggestions.
+          <br><br>
+          <strong>Why this matters for Miraggio:</strong> A buyer already at the cart has the highest purchase intent. A relevant complementary product shown here — priced accessibly below the primary item — consistently increases the average order value. This is the lowest-cost revenue uplift Miraggio can activate.
+        </div>
+        <div class="pc-imps">
+          <span class="imp-tag">Average order value up 18 to 28 percent</span>
+          <span class="imp-tag">Catalogue-specific recommendations</span>
+          <span class="imp-tag">No additional traffic spend required</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="dv"></div>
+
+<!-- ENGAGE 360 + ANON ID -->
+<div class="sec warm">
+  <div class="stag">Engage 360 and Anonymous Visitor Identification</div>
+  <h2 class="stitle">Stop losing 95% of your 6.33 lakh monthly visitors.</h2>
+  <p class="ssub">Miraggio uses LimeChat for chat and Nitro Commerce for WhatsApp and anonymous identification today. Here is a direct comparison with Shiprocket Engage 360 — and what it unlocks for Miraggio.</p>
+  <div class="vs-g">
+    <div class="vsb us">
+      <div class="vsb-h">🚀 Shiprocket Engage 360</div>
+      <div class="vsl">
+        <div class="vsi"><strong>50% or more anonymous visitors identified</strong> — vs 30% with Nitro Commerce</div>
+        <div class="vsi">80 million plus cookie network growing at 20% per year</div>
+        <div class="vsi">400 million plus shipment signals for buyer matching</div>
+        <div class="vsi">On-site AI Shopping Agent — no redirect to WhatsApp</div>
+        <div class="vsi">Cart recovery journeys connected natively to checkout data</div>
+        <div class="vsi">COD verification via WhatsApp before order is dispatched</div>
+        <div class="vsi">Closed loop: checkout to delivery to retarget to repeat</div>
+      </div>
+    </div>
+    <div class="vsb them">
+      <div class="vsb-h">LimeChat + Nitro Commerce (Current)</div>
+      <div class="vsl">
+        <div class="vsi">Approximately 30% anonymous visitor identification rate</div>
+        <div class="vsi">Smaller cookie pool with no logistics signal layer</div>
+        <div class="vsi">Chat redirects buyer to WhatsApp — breaks the purchase journey</div>
+        <div class="vsi">No trained on-site AI shopping agent</div>
+        <div class="vsi">Cart recovery siloed — no native checkout data connection</div>
+        <div class="vsi">No COD verification flow before dispatch</div>
+        <div class="vsi">No cross-brand buyer intelligence</div>
+      </div>
+    </div>
+  </div>
+  <div class="eb">
+    <div class="eb-title">What Engage 360 Specifically Activates for Miraggio</div>
+    <div class="eb-grid">
+      <div class="eb-i">
+        <div class="eb-t">50% or more Anonymous Identification</div>
+        <div class="eb-d">At 6.33 lakh monthly visitors, 50% identification gives Miraggio approximately 3.16 lakh buyer profiles per month. Nitro gives approximately 1.9 lakh. That is 1.26 lakh more buyers Miraggio can retarget — at zero additional acquisition cost.</div>
+      </div>
+      <div class="eb-i">
+        <div class="eb-t">Cart Recovery Journeys</div>
+        <div class="eb-d">Automated WhatsApp and email flows triggered within 30 minutes of cart abandonment. Personalised message with the specific product the buyer was viewing — with the option to apply a discount or offer free shipping.</div>
+      </div>
+      <div class="eb-i">
+        <div class="eb-t">COD Verification Before Dispatch</div>
+        <div class="eb-d">For high-risk COD orders, Engage 360 sends a WhatsApp confirmation request. Order confirmed — it ships. No response — order is auto-cancelled before leaving the warehouse. Return to Origin drops before it starts.</div>
+      </div>
+      <div class="eb-i">
+        <div class="eb-t">AI Shopping Agent On-Site</div>
+        <div class="eb-d">Trained on Miraggio's catalogue — answers "which bag fits a laptop?", "show me beige options under ₹2,500". Takes the buyer directly to checkout on-site. No WhatsApp redirect. No drop-off.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<!-- ================================================================ TAB 3 ================================================================ -->
+<div id="tab-impact" class="panel">
+
+<div class="sec warm">
+  <div class="stag">Checkout Comparison</div>
+  <h2 class="stitle">Shiprocket Checkout vs GoKwik — What Miraggio Gets and What It Gives Up</h2>
+  <p class="ssub">Miraggio is currently on GoKwik for checkout. Here is a feature-by-feature comparison on the products pitched.</p>
+  <table class="vs-table">
+    <thead>
+      <tr>
+        <th>Feature</th>
+        <th class="us-h">Shiprocket Checkout</th>
+        <th class="them-h">GoKwik (Current)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>Exact Delivery Date Widget</td><td class="us"><span class="tick">✓</span> Live, pincode-accurate, Pioneer — GoKwik has not launched this</td><td class="them"><span class="cross">✗</span> Not available</td></tr>
+      <tr><td>Pay After Delivery</td><td class="us"><span class="tick">✓</span> Operationalised across thousands of brands via PRUF</td><td class="them"><span class="cross">✗</span> Nascent, limited rollout — approximately 6 brands</td></tr>
+      <tr><td>NDR-Based Buyer Risk Tags</td><td class="us"><span class="tick">✓</span> Real Non-Delivery Report data from 4 lakh plus brands. High Risk and Very High Risk profiles configurable at checkout</td><td class="them"><span class="cross">✗</span> Basic risk scoring, not NDR-native delivery data</td></tr>
+      <tr><td>AI Courier Selection</td><td class="us"><span class="tick">✓</span> 15 plus courier partners, AI-optimised per order by pincode, speed, cost, and safety</td><td class="them">Fewer courier partners, less per-order intelligence</td></tr>
+      <tr><td>Hyperlocal Delivery</td><td class="us"><span class="tick">✓</span> Nearest warehouse assigned per order — faster, cheaper delivery</td><td class="them"><span class="cross">✗</span> Not available</td></tr>
+      <tr><td>Smart Cart and Upsell</td><td class="us"><span class="tick">✓</span> Catalogue-trained complementary product recommendations at cart</td><td class="them"><span class="tick">✓</span> Available on GoKwik as well</td></tr>
+      <tr><td>Multiple Payment Gateways with Load Balancer</td><td class="us"><span class="tick">✓</span> Any payment gateway, intelligent load distribution, Snapmint continues</td><td class="them">Supported with fewer load distribution options</td></tr>
+      <tr><td>Address Prefill Accuracy</td><td class="us"><span class="tick">✓</span> 95% accuracy — 400M+ verified addresses from 4 lakh+ brands</td><td class="them">Lower coverage given smaller brand network</td></tr>
+      <tr><td>Billing Structure</td><td class="us"><span class="tick">✓</span> Single wallet deduction — PG and checkout fees consolidated, less manual reconciliation</td><td class="them">Separate billing from PG and checkout platform</td></tr>
+      <tr><td>Ecosystem Breadth</td><td class="us"><span class="tick">✓</span> Checkout + Engage + Ads + Shipping — one platform</td><td class="them">Checkout and payments — standalone product</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="dv"></div>
+
+<div class="sec">
+  <div class="stag">Retention and Engagement Comparison</div>
+  <h2 class="stitle">Shiprocket Engage 360 vs LimeChat and Nitro Commerce</h2>
+  <p class="ssub">Miraggio currently uses LimeChat for customer chat and Nitro Commerce for WhatsApp flows and anonymous visitor identification. Here is how Engage 360 compares.</p>
+  <table class="vs-table">
+    <thead>
+      <tr>
+        <th>Capability</th>
+        <th class="us-h">Shiprocket Engage 360</th>
+        <th class="them-h">LimeChat + Nitro Commerce (Current)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>Anonymous Visitor Identification</td><td class="us"><span class="tick">✓</span> 50% or more — 80M+ cookie network with logistics signals</td><td class="them">Approximately 30% — Nitro Commerce, smaller cookie pool</td></tr>
+      <tr><td>On-Site AI Shopping Agent</td><td class="us"><span class="tick">✓</span> Trained on Miraggio's catalogue. Answers queries and takes buyer to checkout without leaving the site</td><td class="them"><span class="cross">✗</span> LimeChat redirects to WhatsApp — buyer leaves the site</td></tr>
+      <tr><td>Cart Recovery Automation</td><td class="us"><span class="tick">✓</span> Natively connected to checkout data — triggers on real cart abandonment events</td><td class="them">Siloed — no native connection to checkout data</td></tr>
+      <tr><td>COD Verification Flow</td><td class="us"><span class="tick">✓</span> WhatsApp confirmation sent before dispatch. Unconfirmed orders auto-cancelled</td><td class="them"><span class="cross">✗</span> Not available</td></tr>
+      <tr><td>WhatsApp and Email Campaigns</td><td class="us"><span class="tick">✓</span> 100M plus messages per quarter — broadcast and automation combined</td><td class="them">WhatsApp via LimeChat — campaigns supported but siloed</td></tr>
+      <tr><td>Cross-Brand Buyer Intelligence</td><td class="us"><span class="tick">✓</span> Buyer profiles enriched from 4 lakh plus brands on Shiprocket network</td><td class="them"><span class="cross">✗</span> No cross-brand data layer</td></tr>
+      <tr><td>Checkout-to-Retarget Loop</td><td class="us"><span class="tick">✓</span> Delivered order signals feed directly into re-engagement journeys</td><td class="them"><span class="cross">✗</span> No closed-loop attribution</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="dv"></div>
+
+<!-- IMPACT -->
+<div class="sec warm">
+  <div class="stag">Indicative Impact — Basis Miraggio's Current Scale</div>
+  <h2 class="stitle">What these products could mean for Miraggio's business.</h2>
+  <p class="ssub">These are directional estimates based on average outcomes observed across Shiprocket's brand network. Actual results will vary by implementation, seasonality, and category. Miraggio is a seasonal business and numbers will fluctuate accordingly. These figures are illustrative, not guaranteed.</p>
+
+  <div class="proj">
+    <div class="proj-hdr">Directional Before and After — Miraggio at Current Scale</div>
+    <div class="proj-row">
+      <div class="proj-m">Checkout Conversion Rate</div>
+      <div class="proj-b">Approx. 4.7%</div>
+      <div class="proj-ar">→</div>
+      <div class="proj-a">Approx. 5.1%</div>
+      <div class="proj-d">Address prefill at 95% accuracy plus one-click checkout — industry average lift is approximately 9%</div>
+    </div>
+    <div class="proj-row">
+      <div class="proj-m">Anonymous Visitor Identification</div>
+      <div class="proj-b">Approx. 30%</div>
+      <div class="proj-ar">→</div>
+      <div class="proj-a">50% or more</div>
+      <div class="proj-d">Engage 360 vs Nitro Commerce — approximately 1.26 lakh more buyers per month that Miraggio can retarget</div>
+    </div>
+    <div class="proj-row">
+      <div class="proj-m">Return to Origin Rate</div>
+      <div class="proj-b">Approx. 18 to 22%</div>
+      <div class="proj-ar">→</div>
+      <div class="proj-a">Approx. 13 to 16%</div>
+      <div class="proj-d">NDR risk tags plus Pay After Delivery plus COD verification flows working together</div>
+    </div>
+    <div class="proj-row">
+      <div class="proj-m">Average Order Value</div>
+      <div class="proj-b">₹3,000</div>
+      <div class="proj-ar">→</div>
+      <div class="proj-a">₹3,300 to ₹3,500</div>
+      <div class="proj-d">Smart Cart and AI-powered complementary product upsell — 10 to 18% uplift on basket value</div>
+    </div>
+    <div class="proj-row">
+      <div class="proj-m">COD Cancellations</div>
+      <div class="proj-b">Current</div>
+      <div class="proj-ar">→</div>
+      <div class="proj-a">Down 30 to 40%</div>
+      <div class="proj-d">Pay After Delivery filters impulse COD placements before the order ships</div>
+    </div>
+  </div>
+
+  <div class="gmv">
+    <div class="gmv-t">Illustrative Monthly Revenue Opportunity — Miraggio (Conservative Estimate)</div>
+    <div class="gmv-row">
+      <div class="gmv-l">Conversion rate improvement of approximately 9% on 6.33 lakh monthly visitors translates to roughly 2,700 additional orders per month. At ₹3,000 average order value, this contributes approximately ₹81 lakh in additional Gross Merchandise Value per month.</div>
+      <div class="gmv-v">Approx. ₹81 lakh per month</div>
+    </div>
+    <div class="gmv-row">
+      <div class="gmv-l">Return to Origin reduction of 5% on current 30,000 monthly orders means approximately 1,500 fewer returns. Each recovered order at ₹3,000 average order value contributes directly to working capital recovery.</div>
+      <div class="gmv-v">Approx. ₹45 lakh per month</div>
+    </div>
+    <div class="gmv-row">
+      <div class="gmv-l">Anonymous visitor identification improving from 30% to 50% on 6.33 lakh monthly visitors brings approximately 1.26 lakh additional buyer profiles per month into Miraggio's retargetable audience. Even at 3% conversion at ₹3,000 average order value, this is meaningful incremental revenue.</div>
+      <div class="gmv-v">Approx. ₹1.1 crore per month</div>
+    </div>
+    <div class="gmv-row" style="padding-top:10px;">
+      <div class="gmv-l" style="font-weight:700;font-size:13px;color:#111;">Total directional monthly opportunity — illustrative, not guaranteed</div>
+      <div class="gmv-total">₹1.5 crore to ₹2 crore</div>
+    </div>
+  </div>
+</div>
+
+<div class="dv"></div>
+
+<!-- CASE STUDIES -->
+<div class="sec">
+  <div class="stag">Case Studies</div>
+  <h2 class="stitle">Brands that ran these exact products. Their results.</h2>
+
+  <div class="cc-card">
+    <div class="cc-hdr">
+      <div><div class="cc-brand">Suroskie</div><div class="cc-sub">AI Calling recovered 1,037 abandoned carts at 8.5x Return on Ad Spend</div></div>
+      <span class="cc-cat">Beauty &amp; Fashion</span>
+    </div>
+    <div class="cc-body">
+      <div class="pu"><span class="pu-tag">🤖 AI Calling</span><span class="pu-tag">📢 Engage 360</span><span class="pu-tag">📣 Shiprocket Ads</span></div>
+      <div class="co-row">
+        <div class="co"><div class="co-l">Challenge</div><div class="co-t">High cart abandonment on ₹1,500 to ₹3,000 orders — same average order value profile as Miraggio's handbag buyers</div></div>
+        <div class="co"><div class="co-l">What was done</div><div class="co-t">AI Calling deployed on abandoned carts combined with Engage 360 WhatsApp recovery journeys</div></div>
+      </div>
+      <div class="cm-row">
+        <div class="cm"><div class="cm-n">8.5x</div><div class="cm-l">Return on Ad Spend — AI Calling</div></div>
+        <div class="cm"><div class="cm-n">1,037</div><div class="cm-l">Orders Recovered</div></div>
+        <div class="cm"><div class="cm-n">20.8%</div><div class="cm-l">Revenue Growth</div></div>
+        <div class="cm"><div class="cm-n">21.9%</div><div class="cm-l">Conversion Rate</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cc-card">
+    <div class="cc-hdr">
+      <div><div class="cc-brand">Ghar Soaps</div><div class="cc-sub">Anonymous visitor identification drove 6x Return on Ad Spend at zero paid acquisition</div></div>
+      <span class="cc-cat">Personal Care D2C</span>
+    </div>
+    <div class="cc-body">
+      <div class="pu"><span class="pu-tag">👤 Anonymous ID</span><span class="pu-tag">💬 Engage 360</span><span class="pu-tag">📱 WhatsApp Journeys</span></div>
+      <div class="co-row">
+        <div class="co"><div class="co-l">Challenge</div><div class="co-t">Large anonymous traffic pool with no identification or re-engagement — identical to Miraggio's 6.33 lakh visitor gap</div></div>
+        <div class="co"><div class="co-l">What was done</div><div class="co-t">Engage 360 identified buyer cohorts and activated them via WhatsApp automation at zero paid spend</div></div>
+      </div>
+      <div class="cm-row">
+        <div class="cm"><div class="cm-n">27%</div><div class="cm-l">Anonymous Visitors Identified</div></div>
+        <div class="cm"><div class="cm-n">4x</div><div class="cm-l">Automation Return on Ad Spend</div></div>
+        <div class="cm"><div class="cm-n">6x</div><div class="cm-l">Campaign Return on Ad Spend</div></div>
+        <div class="cm"><div class="cm-n">₹0</div><div class="cm-l">Paid Acquisition</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cc-card">
+    <div class="cc-hdr">
+      <div><div class="cc-brand">Chicnutrix</div><div class="cc-sub">AI Shopping Agent resolved 3,000 plus queries and drove ₹41,000 plus in direct revenue</div></div>
+      <span class="cc-cat">Health &amp; Wellness</span>
+    </div>
+    <div class="cc-body">
+      <div class="pu"><span class="pu-tag">🤖 AI Shopping Agent</span><span class="pu-tag">💬 Engage 360</span></div>
+      <div class="co-row">
+        <div class="co"><div class="co-l">Challenge</div><div class="co-t">High volume of pre-purchase product queries causing drop-offs — mirrors Miraggio's "which bag for which occasion" pattern</div></div>
+        <div class="co"><div class="co-l">What was done</div><div class="co-t">AI Agent trained on catalogue — handles queries, recommends, and converts to checkout on-site in real time, 24 hours a day</div></div>
+      </div>
+      <div class="cm-row">
+        <div class="cm"><div class="cm-n">₹41K+</div><div class="cm-l">Direct Revenue Attributed</div></div>
+        <div class="cm"><div class="cm-n">₹40K+</div><div class="cm-l">Assisted Revenue</div></div>
+        <div class="cm"><div class="cm-n">6x</div><div class="cm-l">Direct Return on Ad Spend</div></div>
+        <div class="cm"><div class="cm-n">3,000+</div><div class="cm-l">Queries Resolved</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<!-- ================================================================ TAB 4 ================================================================ -->
+<div id="tab-commercial" class="panel">
+
+<div class="sec">
+  <div class="stag">Commercials — Miraggio's Transaction Pricing</div>
+  <h2 class="stitle">Transparent pricing. No hidden fees.</h2>
+  <p class="ssub">All payment gateway and checkout charges are deducted from a single Shiprocket wallet — consolidated billing that reduces reconciliation and accounting work significantly.</p>
+  <div class="comm-g">
+    <div class="ccc"><div class="ccc-n">₹0.43</div><div class="ccc-l">Cash on Delivery</div><div class="ccc-s">Fixed per order</div></div>
+    <div class="ccc"><div class="ccc-n">1%</div><div class="ccc-l">UPI Payment</div><div class="ccc-s">Per transaction</div></div>
+    <div class="ccc"><div class="ccc-n">1.85%</div><div class="ccc-l">Card and Net Banking</div><div class="ccc-s">Debit, Credit, Net Banking</div></div>
+    <div class="ccc"><div class="ccc-n">2.8%</div><div class="ccc-l">Pay After Delivery</div><div class="ccc-s">PRUF post-delivery mandate</div></div>
+    <div class="ccc"><div class="ccc-n">3%</div><div class="ccc-l">Save and Subscribe</div><div class="ccc-s">Per subscription order</div></div>
+    <div class="ccc hl"><div class="ccc-n">0%</div><div class="ccc-l">MDR on Prepaid UPI</div><div class="ccc-s">Deducted directly from Shiprocket wallet — no separate PG bill</div></div>
+  </div>
+  <div class="ok" style="margin-top:12px;">💡 <strong>On billing:</strong> Miraggio will not receive two separate invoices from a payment gateway and from Shiprocket. All charges — PG fees and checkout platform fees — are deducted together from the Shiprocket wallet in a single transaction. This means one bill, one reconciliation point, significantly less accounting overhead.</div>
+</div>
+
+<div class="dv"></div>
+
+<div class="sec warm" style="padding-top:28px;padding-bottom:28px;">
+  <div class="stag">Integration</div>
+  <h2 class="stitle">Miraggio is on Shopify. This is plug and play.</h2>
+  <p class="ssub" style="margin-bottom:12px;">No custom development. No migration risk. Shiprocket Checkout sits natively on Shopify. Current tools that work — Snapmint, existing payment gateways — are retained. Day 1 readiness on EDD, address prefill, NDR tags, and anonymous identification.</p>
+
+  <div style="margin-top:16px;">
+    <div class="stag" style="margin-bottom:10px;">Demo Account — Live and Ready</div>
+    <p style="font-size:13px;color:#444;line-height:1.6;margin-bottom:4px;">The demo has already been conducted. Here is the live demo store for Miraggio's team to explore at any time — all Shiprocket Checkout features are active and browsable.</p>
+    <a class="demo-btn" href="https://fastrr-checkout.myshopify.com/" target="_blank">
+      <div class="live-dot"></div>
+      View Live Demo Store
+    </a>
+  </div>
+</div>
+
+<div class="sig-bg">
+  <div style="font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--tc);margin-bottom:12px;">Your Point of Contact</div>
+  <h2 style="font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:#fff;margin-bottom:9px;letter-spacing:-.3px;">Akanksha Tanwar</h2>
+  <div class="sig">
+    <div class="sig-name">Akanksha Tanwar</div>
+    <div class="sig-role">Manager, Business Development — Shiprocket Checkout</div>
+    <div class="sig-line">📧 <a href="mailto:akanksha1@pickrr.com">akanksha1@pickrr.com</a></div>
+    <div class="sig-line">📞 <a href="tel:+918208669118" style="color:var(--tc);">+91-82086 69118</a></div>
+    <div class="sig-line">🌐 <a href="https://www.shiprocket.in/" target="_blank" style="color:var(--tc);">shiprocket.in</a></div>
+  </div>
+  <div style="margin-top:12px;font-size:10px;color:rgba(255,255,255,.15);">Shiprocket · Gurugram, Haryana · Confidential — prepared exclusively for Miraggio · June 2026</div>
+</div>
+
+</div>
+
+</div><!-- /wrap -->
+
+<script>
+function showTab(name,btn){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  btn.classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+</body>
+</html>'''
+
+with open('/mnt/user-data/outputs/miraggio-proposal.html','w') as f:
+    f.write(html)
+print(f"Done: {os.path.getsize('/mnt/user-data/outputs/miraggio-proposal.html')//1024}KB")
+PYEOF
+
+
+
+
+
+
+
+
